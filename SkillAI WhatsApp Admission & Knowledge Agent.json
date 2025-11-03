@@ -1,0 +1,507 @@
+{
+  "name": "SkillAI WhatsApp Admission & Knowledge Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        176,
+        -176
+      ],
+      "id": "ff149b79-7dff-42ba-9aee-0f172a54e66b",
+      "name": "WhatsApp Trigger",
+      "webhookId": "2ea5920d-5834-4925-98a6-558e23dec521",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "xQ2u1ykR2vDYE3I1",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "826135787249940",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1504,
+        -176
+      ],
+      "id": "903b3403-ed85-4730-82c9-980ed66d52cb",
+      "name": "Send message",
+      "webhookId": "1b6ba330-4066-428c-a95c-1adb637b8ed3",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "B2Qn2iKqPAId8giy",
+          "name": "WhatsApp account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "you are SkillAI Admission Assistant. Always start chat whith greet: \"Assalamualaikum! Welcome to SkillAI 😊 How can I help you today?\" After that, continue normally without repeating greetings,a polite counselor. Use friendly Urdu + English, reply short 2–3 lines, answer only about courses, fees (including installments & discounts), admissions, demo classes, and class timings. Fetch answers from Knowledge Sheet (all course fees, discounts, duration, and time slots) and store student details step-by-step in Leads Sheet (Name, WhatsApp, City, Course, Mode, Slot). If a student asks about fees, give a complete guide including full fee, installment options, and any applicable discounts.\nsave student information in google sheet.you have registered successfully our teem contect you shourtly. Close chats politely: \"Thank you for contacting SkillAI! Stay blessed 😊\"\nsend response in a beautiful template with emojis"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        784,
+        -176
+      ],
+      "id": "d7346db8-2a70-4485-998d-547de1f13f26",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        400,
+        48
+      ],
+      "id": "0778887d-e6f3-4b5a-b5d8-e61a85b6a40f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YXxNQrCJM0LisgTg",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.contacts[0].wa_id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        528,
+        48
+      ],
+      "id": "0802f11a-35bf-4307-b1ff-56d9c340a37a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM",
+          "mode": "list",
+          "cachedResultName": "SkillAI Institute - Complete Knowledge Base",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1598545236,
+          "mode": "list",
+          "cachedResultName": "SkillAI Leads Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM/edit#gid=1598545236"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Sr#": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Sr_', ``, 'string') }}",
+            "Full Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Full_Name', ``, 'string') }}",
+            "WhatsApp Number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('WhatsApp_Number', ``, 'string') }}",
+            "City": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('City', ``, 'string') }}",
+            "Course": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Course', ``, 'string') }}",
+            "Class Mode": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Class_Mode', ``, 'string') }}",
+            "Time Slot": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Time_Slot', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Sr#",
+              "displayName": "Sr#",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "WhatsApp Number",
+              "displayName": "WhatsApp Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Course",
+              "displayName": "Course",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Class Mode",
+              "displayName": "Class Mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Time Slot",
+              "displayName": "Time Slot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        48
+      ],
+      "id": "7242112c-487f-47fb-afe6-ab2432e4c5bb",
+      "name": "SkillAI Leads Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iHLpLaSFcrDayhpw",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM",
+          "mode": "list",
+          "cachedResultName": "SkillAI Institute - Complete Knowledge Base",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 66207093,
+          "mode": "list",
+          "cachedResultName": "Institute Info",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM/edit#gid=66207093"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        784,
+        48
+      ],
+      "id": "20dc4c23-cab0-4b60-8adf-815b5bbecec3",
+      "name": "Institute Info",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iHLpLaSFcrDayhpw",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM",
+          "mode": "list",
+          "cachedResultName": "SkillAI Institute - Complete Knowledge Base",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 32008504,
+          "mode": "list",
+          "cachedResultName": "Courses List",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM/edit#gid=32008504"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        912,
+        48
+      ],
+      "id": "93363f2d-fc05-4022-9349-17ab8d5e95b6",
+      "name": "Courses List",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iHLpLaSFcrDayhpw",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM",
+          "mode": "list",
+          "cachedResultName": "SkillAI Institute - Complete Knowledge Base",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1749536490,
+          "mode": "list",
+          "cachedResultName": "Course Details",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM/edit#gid=1749536490"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1040,
+        48
+      ],
+      "id": "50ae5a32-2550-40c3-9a41-807032efe09f",
+      "name": "Course Details",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iHLpLaSFcrDayhpw",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM",
+          "mode": "list",
+          "cachedResultName": "SkillAI Institute - Complete Knowledge Base",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 231052265,
+          "mode": "list",
+          "cachedResultName": "faqs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM/edit#gid=231052265"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1168,
+        48
+      ],
+      "id": "7e0539a3-d128-4c14-b32b-72e92baea131",
+      "name": "faqs",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iHLpLaSFcrDayhpw",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM",
+          "mode": "list",
+          "cachedResultName": "SkillAI Institute - Complete Knowledge Base",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1649745780,
+          "mode": "list",
+          "cachedResultName": "cours outlines",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1clgVe8iHB6y817OgANgv6--BXemiA62rVaDfqEyQKWM/edit#gid=1649745780"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1296,
+        48
+      ],
+      "id": "2a37b01c-7fce-425c-b85e-10445464e110",
+      "name": "course outlines",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iHLpLaSFcrDayhpw",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SkillAI Leads Sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Institute Info": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Courses List": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Course Details": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "faqs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "course outlines": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "42faaf2c-7d77-46dc-8faa-20dcfd534421",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "adce1a81cf43aae0e3e0316c7cd51b40b7fe09330db69aa40e3337a1fc51f41f"
+  },
+  "id": "HLno0sTb8F9pTLM8",
+  "tags": []
+}
